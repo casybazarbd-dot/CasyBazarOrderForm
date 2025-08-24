@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <title>CasyBazar — Order Submit</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    /* ===== Light Theme Tokens ===== */
+    :root{
+      --bg:#f7f9fc;
+      --card:#ffffff;
+      --muted:#f3f5f9;
+      --text:#111827;
+      --text-muted:#6b7280;
+      --accent:#2563eb;         /* Indigo-600 */
+      --accent-600:#1d4ed8;     /* Indigo-700 */
+      --border:#e5e7eb;
+      --ring:rgba(37,99,235,.35);
+      --ok:#16a34a;             /* Green-600 */
+      --bad:#dc2626;            /* Red-600 */
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at -10% -10%, #eaf2ff 0%, transparent 60%),
+        radial-gradient(1000px 500px at 110% -20%, #e8fff5 0%, transparent 60%),
+        linear-gradient(180deg, #ffffff, var(--bg));
+      color:var(--text);
+      font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{max-width:900px;margin:34px auto;padding:0 18px}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .logo{
+      width:40px;height:40px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),#22d3ee);
+      box-shadow:0 8px 18px rgba(37,99,235,.25);
+      border:1px solid #dbeafe;
+    }
+    h1{font-size:24px;margin:0;color:#0f172a}
+    .brand small{display:block;color:var(--text-muted);margin-top:2px}
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:18px;
+      box-shadow:
+        0 1px 2px rgba(0,0,0,.04),
+        0 12px 24px -12px rgba(0,0,0,.12);
+    }
+
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .grid-1{grid-template-columns:1fr}
+
+    label{font-size:12px;opacity:.95;color:#0f172a;margin-bottom:6px;display:block}
+    input,select,textarea{
+      width:100%;
+      padding:12px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:var(--muted);
+      color:var(--text);
+      font-size:14px; outline:none;
+      transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    input::placeholder, textarea::placeholder{color:#94a3b8}
+    input:focus, select:focus, textarea:focus{
+      background:#fff;
+      border-color:#c7d2fe;
+      box-shadow:0 0 0 4px var(--ring);
+    }
+    select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b7280' stroke-width='1.5' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+
+    textarea{min-height:96px;resize:vertical}
+
+    .actions{display:flex;gap:12px;margin-top:14px;align-items:center;flex-wrap:wrap}
+    button{
+      appearance:none;border:0;border-radius:12px;padding:12px 16px;
+      font-weight:600;cursor:pointer;transition:transform .05s ease, box-shadow .2s ease, background .2s ease, opacity .2s ease;
+    }
+    .btn{
+      background:var(--accent); color:#fff;
+      box-shadow:0 8px 18px rgba(37,99,235,.25);
+    }
+    .btn:hover{background:var(--accent-600)}
+    .btn:active{transform:translateY(1px)}
+    .btn:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}
+
+    .btn-outline{
+      background:#ffffff;border:1px solid var(--border);color:var(--text);
+    }
+    .btn-outline:hover{background:#f9fafb}
+
+    .status{
+      margin-top:12px;font-size:14px;padding:12px;border-radius:12px;display:none;
+      border:1px solid var(--border);background:#fff
+    }
+    .status.ok{display:block;color:var(--ok);background:#ecfdf5;border-color:#bbf7d0}
+    .status.bad{display:block;color:var(--bad);background:#fef2f2;border-color:#fecaca}
+
+    .spinner{
+      width:18px;height:18px;border:3px solid #c7d2fe;border-top-color:#1d4ed8;border-radius:50%;
+      display:none;animation:spin 1s linear infinite
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Field groups spacing */
+    #modelsWrap input, #productCodesWrap input{background:#fff}
+
+    /* Small helper text */
+    .helper{font-size:12px;color:var(--text-muted);margin-top:6px}
+
+    /* Mobile */
+    @media (max-width:720px){
+      .grid{grid-template-columns:1fr}
+      h1{font-size:22px}
+      .card{padding:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>CasyBazar — Order Submit</h1>
+        <small>OrderSheet linked</small>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="orderForm" autocomplete="off">
+        <div class="grid">
+          <div>
+            <label>Customer Name</label>
+            <input id="customerName" placeholder="Ex: Jannat Akter" required />
+          </div>
+          <div>
+            <label>Number</label>
+            <input id="number" type="tel" placeholder="01XXXXXXXXX" required />
+          </div>
+
+          <div class="grid-1" style="grid-column:1/-1">
+            <label>Address</label>
+            <textarea id="address" placeholder="House, Road, Area, City" required></textarea>
+          </div>
+
+          <div class="grid-1" style="grid-column:1/-1">
+            <label>Note</label>
+            <input id="note" placeholder="(Optional)" />
+          </div>
+
+          <div>
+            <label>Quantity</label>
+            <input id="quantity" type="number" min="1" step="1" value="1" required />
+          </div>
+          <div>
+            <label>Advance (৳)</label>
+            <input id="advance" type="number" min="0" step="1" value="0" required />
+          </div>
+
+          <div>
+            <label>Zone</label>
+            <select id="zone" required>
+              <option value="" disabled selected>Select</option>
+              <option>Steadfast</option>
+              <option>CTG</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Models -->
+        <div class="grid-1" style="margin-top:10px">
+          <label style="display:block;margin-bottom:6px">Model(s)</label>
+          <div id="modelsWrap" class="grid grid-1"></div>
+        </div>
+
+        <!-- Dynamic Product Codes -->
+        <div class="grid-1" style="margin-top:10px">
+          <label style="display:block;margin-bottom:6px">Product Code(s)</label>
+          <div id="productCodesWrap" class="grid grid-1"></div>
+          <div class="helper">
+            Quantity অনুযায়ী Model ও Product Code ফিল্ড auto add হবে। Submit এ সব কোড কমা (,) দিয়ে যাবে।
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="submitBtn" type="submit">Submit Order</button>
+          <div class="spinner" id="loader"></div>
+          <button class="btn-outline" id="resetBtn" type="reset">Reset</button>
+        </div>
+        <div id="status" class="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 🔗 Web App URL
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyu3RIu6IknqwW_-fW3iQro8nVXkZuhcFkQRg1L0JDsa3Tif6xxNhJiT_Oth6aJEQctSw/exec";
+
+    const $ = (id)=>document.getElementById(id);
+    const statusBox = $("status"), loader = $("loader"), submitBtn = $("submitBtn"), resetBtn = $("resetBtn");
+
+    // prevent accidental Enter submit
+    document.addEventListener("keydown", (e)=>{ if(e.key==="Enter" && e.target.tagName==="INPUT") e.preventDefault(); });
+
+    const setStatus = (ok,msg)=>{ statusBox.className="status "+(ok?"ok":"bad"); statusBox.textContent=msg; statusBox.style.display="block"; };
+    const toggleLoading = v => { submitBtn.disabled=v; loader.style.display=v?"inline-block":"none"; submitBtn.textContent=v?"Submitting...":"Submit Order"; };
+    const phoneOK = v => /^01\d{9}$/.test(String(v||'').replace(/\s+/g,''));
+
+    // ---- dynamic fields (models + codes) ----
+    function renderDynamic(count){
+      // models
+      const mw=document.getElementById("modelsWrap");
+      const prevM=Array.from(mw.querySelectorAll("input")).map(i=>i.value);
+      mw.innerHTML="";
+      for(let i=1;i<=count;i++){
+        const inp=document.createElement("input");
+        inp.placeholder=`Model #${i}`;
+        inp.value=prevM[i-1]||"";
+        mw.appendChild(inp);
+      }
+      // product codes
+      const pw=document.getElementById("productCodesWrap");
+      const prevC=Array.from(pw.querySelectorAll("input")).map(i=>i.value);
+      pw.innerHTML="";
+      for(let i=1;i<=count;i++){
+        const inp=document.createElement("input");
+        inp.placeholder=`Product Code #${i}`;
+        inp.required=true;
+        inp.value=prevC[i-1]||"";
+        pw.appendChild(inp);
+      }
+    }
+    renderDynamic(1);
+    $("quantity").addEventListener("input", e=>{
+      let q=parseInt(e.target.value||"1",10); if(isNaN(q)||q<1) q=1; renderDynamic(q);
+    });
+    resetBtn.addEventListener("click", ()=>{ setTimeout(()=>{ renderDynamic(1); statusBox.style.display="none"; },0); });
+
+    const getCodes  = ()=>Array.from(document.querySelectorAll("#productCodesWrap input")).map(i=>i.value.trim()).filter(Boolean);
+    const getModels = ()=>Array.from(document.querySelectorAll("#modelsWrap input")).map(i=>i.value.trim()).filter(Boolean);
+
+    // ---- submit ----
+    document.getElementById("orderForm").addEventListener("submit", async (e)=>{
+      e.preventDefault(); statusBox.style.display="none"; toggleLoading(true);
+
+      if(!phoneOK($("number").value)){ setStatus(false,"Number thik moto din (01XXXXXXXXX)."); toggleLoading(false); return; }
+      let q=parseInt($("quantity").value||"1",10); if(isNaN(q)||q<1){ setStatus(false,"Quantity minimum 1."); toggleLoading(false); return; }
+      if(!$("zone").value){ setStatus(false,"Zone select korun."); toggleLoading(false); return; }
+
+      const codes=getCodes(), models=getModels();
+      if(codes.length!==q){ setStatus(false,`Quantity=${q} hole ${q} ta Product Code lagbe.`); toggleLoading(false); return; }
+
+      const payload={
+        "Customer Name": $("customerName").value.trim(),
+        "Note": $("note").value.trim(),
+        "Number": $("number").value.trim(),
+        "Address": $("address").value.trim(),
+        "Quantity": q,
+        "Product Code": codes.join(","),       // স্ক্রিপ্ট per-row split করবে
+        "Advance": +$("advance").value,
+        "Zone": $("zone").value,
+        // স্ক্রিপ্ট Models array নিলেও পারে; না থাকলে Model string split করে নেয়
+        "Models": models
+      };
+
+      try{
+        const res = await fetch(WEB_APP_URL, { method:"POST", body: JSON.stringify(payload) });
+        let data=null, parsed=false; try{ data=await res.json(); parsed=true; }catch{}
+        if (res.ok || res.type==="opaque" || !parsed){
+          setStatus(true,"✅ Submitted!");
+          e.target.reset(); renderDynamic(1);
+        } else {
+          setStatus(false,"❌ Failed — "+(data?.message||res.status));
+        }
+      }catch(err){
+        setStatus(true,"✅ Submitted! (response blocked)");
+        e.target.reset(); renderDynamic(1);
+      }finally{
+        toggleLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
